@@ -1,12 +1,23 @@
 # Augmented LLM Workflow
 
-A simple, beginner-friendly Python project showing how to build an **Augmented LLM** and automatic **Workflows** from scratch using only the `openai` SDK.
+A simple, beginner-friendly Python project showing how to build an **Augmented LLM** and automatic **Agentic Workflows** from scratch—using **OpenRouter** (or **Gemini**) via the standard `openai` Python client library, without heavy frameworks.
 
-You pass any prompt to `main.py`, and the LLM automatically decides how to handle it:
-- **`direct`** — simple Q&A (1 LLM call)
-- **`tools`** — uses Python tools (`calculate`, `get_current_time`, `read_file`, `list_files`)
-- **`parallel`** — splits big questions into subtasks, runs workers in parallel, and combines the answers
-- **`optimize`** — writes a draft, grades it with an Evaluator LLM, and improves it until it passes
+---
+
+## Workflows Implemented
+
+You pass any prompt to `main.py`, and the program automatically picks and runs the right workflow:
+
+1. **Routing (`run_workflow` in `workflows.py`)**  
+   Classifies your prompt as JSON and dispatches it to `direct`, `tools`, `parallel`, or `optimize`.
+2. **Parallelization (`parallel_workers` in `workflows.py`)**  
+   Runs multiple LLM calls concurrently using `ThreadPoolExecutor` instead of waiting one by one.
+3. **Orchestrator-Workers (`parallel_workers` in `workflows.py`)**  
+   An orchestrator LLM breaks broad or comparison prompts into 2–4 subtasks, dispatches them to parallel workers, and combines their outputs into one final answer.
+4. **Evaluator-Optimizer (`evaluator_optimizer` in `workflows.py`)**  
+   Generates a draft, has a strict Evaluator LLM grade it (`passed` + `feedback`), and loops up to 3 times to refine the output until it passes.
+
+*(All built on top of the **Augmented LLM** helpers in `llm.py` and `tools.py` for structured JSON outputs and Python tool calling: `calculate`, `get_current_time`, `read_file`, and `list_files`.)*
 
 ---
 
@@ -17,7 +28,7 @@ augmented-llm-workflow/
 ├── main.py          # Run any prompt from the terminal
 ├── llm.py           # Helper functions: ask_llm, ask_json, ask_with_tools
 ├── tools.py         # Python functions the LLM is allowed to call
-├── workflows.py     # Routing, Parallel Workers, and Evaluator-Optimizer
+├── workflows.py     # Routing, Parallelization, Orchestrator-Workers, Evaluator-Optimizer
 ├── tests/           # Simple unit tests (mocked, no API cost)
 ├── .env.example     # Template for your API key (copy to .env)
 ├── .gitignore       # Keeps .env (secret key) and .venv out of Git
@@ -64,18 +75,4 @@ Or run with no arguments to type interactively:
 
 ```bash
 .venv/bin/python -m pytest -v
-```
-
----
-
-## How to Push This Repo to GitHub (Git Basics)
-
-1. Create a new empty repository on GitHub called `augmented-llm-workflow` (don't check "Add a README").
-2. Run these commands inside this folder:
-```bash
-git status                              # Check what files will be saved (.env is safely hidden!)
-git add .                               # Stage all files
-git commit -m "Initial commit"          # Save a snapshot
-git remote add origin <YOUR_REPO_URL>   # Connect to GitHub
-git push -u origin main                 # Upload to GitHub
 ```
