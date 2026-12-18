@@ -1,0 +1,17 @@
+# Secrets & environment
+.env
+.venv/
+venv/
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
